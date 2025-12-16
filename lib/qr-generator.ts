@@ -2,12 +2,12 @@ import type { Visitor } from "./types"
 
 export function generateQRData(visitor: Visitor): string {
   const date = new Date().toISOString().split("T")[0].replace(/-/g, "")
-  // Format: PARKETR3S-{visitorId}-{date}-{childName}-{guardianName}-{minutes}-{paymentMethod}
+  // Format: PARK3TRES-{visitorId}-{date}-{childName}-{guardianName}-{minutes}-{paymentMethod}
   const childName = visitor.child.name.replace(/\s+/g, "").substring(0, 10)
   const guardianName = visitor.guardian.name.replace(/\s+/g, "").substring(0, 10)
   const paymentShort = visitor.paymentMethod.includes("Tarjeta") ? "TC" : "EF"
 
-  return `PARKETR3S-${visitor.id}-${date}-${childName}-${guardianName}-${visitor.totalMinutes}min-${paymentShort}`
+  return `PARK3TRES-${visitor.id}-${date}-${childName}-${guardianName}-${visitor.totalMinutes}min-${paymentShort}`
 }
 
 export function generateQRCodeURL(qrData: string): string {
@@ -26,7 +26,7 @@ export function parseQRData(qrData: string): {
   paymentMethod: string
 } | null {
   const parts = qrData.split("-")
-  if (parts.length !== 7 || parts[0] !== "PARKETR3S") {
+  if (parts.length !== 7 || parts[0] !== "PARK3TRES") {
     return null
   }
   return {

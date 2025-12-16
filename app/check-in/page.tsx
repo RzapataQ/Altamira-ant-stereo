@@ -157,7 +157,7 @@ export default function CheckInPage() {
                 <Label htmlFor="qrCode">Código QR</Label>
                 <Input
                   id="qrCode"
-                  placeholder="PARKETR3S-XXX-XXXXXXXX-..."
+                  placeholder="PARKETRES-XXX-XXXXXXXX-..."
                   value={qrInput}
                   onChange={(e) => setQrInput(e.target.value)}
                   required

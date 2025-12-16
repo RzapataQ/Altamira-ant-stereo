@@ -34,7 +34,7 @@ export default function Home() {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full mb-6">
               <Sparkles className="w-4 h-4" />
-              <span className="text-sm font-semibold">Bienvenidos a Parke tr3s</span>
+              <span className="text-sm font-semibold">Bienvenidos a Park3 tres</span>
             </div>
             <h1 className="text-5xl md:text-6xl font-bold mb-6 text-white drop-shadow-lg">
               Diversión Sin Límites Para Tus Pequeños
@@ -172,13 +172,13 @@ export default function Home() {
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-center md:text-left">
               <h3 className="text-xl font-bold mb-1" style={{ color: "#9c4eb3" }}>
-                Parke tr3s
+                Park3 tres
               </h3>
               <p className="text-sm text-muted-foreground">Diversión segura para toda la familia</p>
             </div>
           </div>
           <div className="text-center text-sm text-muted-foreground mt-6">
-            © 2025 Parke tr3s. Todos los derechos reservados.
+            © 2025 Park3 tres. Todos los derechos reservados.
           </div>
         </div>
       </footer>

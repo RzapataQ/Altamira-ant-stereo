@@ -169,7 +169,7 @@ export default function CafeteriaPage() {
                     <span className="text-[#9c4eb3]">Cafe</span>
                     <span className="text-[#3dc9a1]">tería</span>
                   </h1>
-                  <p className="text-xs text-gray-500">Parke tr3s</p>
+                  <p className="text-xs text-gray-500">Park3 tres</p>
                 </div>
               </div>
             </div>
@@ -397,8 +397,8 @@ export default function CafeteriaPage() {
               {/* Invoice Header */}
               <div className="text-center border-b pb-4">
                 <h2 className="text-xl font-bold">
-                  <span className="text-[#9c4eb3]">Parke</span>
-                  <span className="text-[#3dc9a1]"> tr3s</span>
+                  <span className="text-[#9c4eb3]">Park3</span>
+                  <span className="text-[#3dc9a1]">tres</span>
                 </h2>
                 <p className="text-sm text-gray-500">Cafetería</p>
                 <p className="text-xs text-gray-400">NIT: 900.XXX.XXX-X</p>
@@ -452,7 +452,7 @@ export default function CafeteriaPage() {
               {/* Footer */}
               <div className="text-center text-xs text-gray-400 pt-4 border-t">
                 <p>Gracias por su compra</p>
-                <p>Parke tr3s - Diversión para toda la familia</p>
+                <p>Park3 tres - Diversión para toda la familia</p>
               </div>
 
               {/* Actions */}

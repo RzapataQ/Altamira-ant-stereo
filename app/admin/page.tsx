@@ -418,7 +418,7 @@ export default function AdminPage() {
             <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
               Panel de Administración
             </h1>
-            <p className="text-muted-foreground text-lg">Gestiona todo el sistema de Parke tr3s</p>
+            <p className="text-muted-foreground text-lg">Gestiona todo el sistema de Park3 tres</p>
           </div>
           <div className="flex gap-3">
             <Button
