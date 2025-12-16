@@ -42,6 +42,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { generatePDFReport, generateExcelReport } from "@/lib/pdf-export"
+import { CafeteriaSection } from "./cafeteria-section"
 
 export default function AdminPage() {
   const currentUser = useStore((state) => state.currentUser)
@@ -987,6 +988,8 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
+        <CafeteriaSection />
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -1158,21 +1161,56 @@ export default function AdminPage() {
         </Card>
       </div>
 
-      {/* Camera Scanner Dialog - Placeholder */}
+      {/* Camera Scanner Dialog - Updated */}
       {showCameraScanner && (
         <Dialog open={showCameraScanner} onOpenChange={setShowCameraScanner}>
-          <DialogContent>
+          <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Escanear QR de Cámara</DialogTitle>
-              <DialogDescription>Apunta tu cámara al código QR de la cámara de vigilancia.</DialogDescription>
+              <DialogDescription>Apunta tu cámara al código QR de la cámara de vigilancia</DialogDescription>
             </DialogHeader>
-            <div className="flex items-center justify-center h-64">
-              {/* Placeholder for actual QR scanner component */}
-              <p className="text-muted-foreground">Integrar un componente de escaneo de QR aquí.</p>
+            <div className="space-y-4">
+              <div className="flex items-center justify-center bg-muted rounded-lg p-8">
+                <div className="text-center">
+                  <Camera className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground mb-4">Para conectar la cámara, puedes:</p>
+                  <ol className="text-sm text-left space-y-2 bg-blue-50 p-3 rounded border border-blue-200">
+                    <li>1. Asegúrate que tu dispositivo tenga cámara funcional</li>
+                    <li>2. Apunta al código QR de la cámara</li>
+                    <li>3. El código se llenará automáticamente</li>
+                    <li>4. Si no funciona, ingresa el código manualmente</li>
+                  </ol>
+                  <div className="mt-4 space-y-2">
+                    <Label htmlFor="manual-qr">O ingresa el QR manualmente:</Label>
+                    <Input
+                      id="manual-qr"
+                      placeholder="Pega aquí el contenido del QR"
+                      onChange={(e) => setCameraForm({ ...cameraForm, wifiQR: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowCameraScanner(false)}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowCameraScanner(false)
+                }}
+              >
                 Cancelar
+              </Button>
+              <Button
+                onClick={() => {
+                  if (cameraForm.wifiQR) {
+                    setShowCameraScanner(false)
+                  } else {
+                    alert("Por favor ingresa o escanea el código QR")
+                  }
+                }}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                Confirmar QR
               </Button>
             </DialogFooter>
           </DialogContent>

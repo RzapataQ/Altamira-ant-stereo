@@ -2,8 +2,27 @@
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
-import type { Visitor, User, Purchase, Child, Guardian, TimePackage, Camera } from "./types"
+import type {
+  Visitor,
+  User,
+  Purchase,
+  Child,
+  Guardian,
+  TimePackage,
+  Camera,
+  CafeteriaProduct,
+  CafeteriaSale,
+  CafeteriaCategory,
+} from "./types"
 import { MOCK_USERS, MOCK_VISITORS, MOCK_PURCHASES } from "./mock-data"
+
+const DEFAULT_CATEGORIES: CafeteriaCategory[] = [
+  { id: "1", name: "Bebidas", icon: "🥤", color: "#40c0dd" },
+  { id: "2", name: "Snacks", icon: "🍿", color: "#fa804f" },
+  { id: "3", name: "Helados", icon: "🍦", color: "#9c4eb3" },
+  { id: "4", name: "Comidas", icon: "🍔", color: "#3dc9a1" },
+  { id: "5", name: "Dulces", icon: "🍬", color: "#fdbf2c" },
+]
 
 interface StoreState {
   currentChild: Child | null
@@ -59,54 +78,87 @@ interface StoreState {
   getAllUsers: () => User[]
 
   hasPermission: (action: string) => boolean
+
+  cafeteriaProducts: CafeteriaProduct[]
+  cafeteriaCategories: CafeteriaCategory[]
+  cafeteriaSales: CafeteriaSale[]
+  addCafeteriaProduct: (product: CafeteriaProduct) => void
+  updateCafeteriaProduct: (id: string, updates: Partial<CafeteriaProduct>) => void
+  deleteCafeteriaProduct: (id: string) => void
+  addCafeteriaSale: (sale: CafeteriaSale) => void
+  getCafeteriaSales: () => CafeteriaSale[]
+  addCafeteriaCategory: (category: CafeteriaCategory) => void
+  updateCafeteriaCategory: (id: string, updates: Partial<CafeteriaCategory>) => void
+  deleteCafeteriaCategory: (id: string) => void
 }
 
-const SYNC_KEY = "parke-tr3s-global-sync"
+const SYNC_KEY = "parke-tr3s-global-sync-v2"
 
 const syncDataGlobally = (data: {
   users: User[]
   purchases: Purchase[]
   visitors: Visitor[]
   cameras: Camera[]
-  timePackages: TimePackage[]
+  timePackages: any[]
+  cafeteriaProducts: CafeteriaProduct[]
+  cafeteriaSales: CafeteriaSale[]
+  cafeteriaCategories: CafeteriaCategory[]
 }) => {
   try {
     if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-      localStorage.setItem(
-        SYNC_KEY,
-        JSON.stringify({
-          ...data,
-          syncedAt: new Date().toISOString(),
+      const syncData = {
+        ...data,
+        syncedAt: new Date().toISOString(),
+      }
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncData))
+      // Also trigger a storage event for other tabs
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: SYNC_KEY,
+          newValue: JSON.stringify(syncData),
         }),
       )
     }
   } catch (e) {
-    console.log("[v0] Global sync failed:", e)
+    // Silent fail
   }
 }
 
-const loadGlobalSync = () => {
+const loadGlobalSync = (): any => {
   try {
     if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
       const data = localStorage.getItem(SYNC_KEY)
-      return data ? JSON.parse(data) : null
+      if (data) {
+        return JSON.parse(data)
+      }
     }
   } catch (e) {
-    console.log("[v0] Global load failed:", e)
+    // Silent fail
   }
   return null
 }
 
-const mergeUsers = (persistedUsers: User[] | undefined): User[] => {
-  if (!persistedUsers || persistedUsers.length === 0) {
-    return MOCK_USERS
+const mergeUsers = (persistedUsers: User[] | undefined, globalUsers: User[] | undefined): User[] => {
+  const allUsers = new Map<string, User>()
+
+  // Start with mock users
+  MOCK_USERS.forEach((u) => allUsers.set(u.id, u))
+
+  // Add global sync users
+  if (globalUsers && Array.isArray(globalUsers)) {
+    globalUsers.forEach((u) => allUsers.set(u.id, u))
   }
 
-  // Always include MOCK_USERS (admin and super_admin)
-  const mockUserIds = new Set(MOCK_USERS.map((u) => u.id))
-  const additionalUsers = persistedUsers.filter((u) => !mockUserIds.has(u.id))
+  // Add persisted users
+  if (persistedUsers && Array.isArray(persistedUsers)) {
+    persistedUsers.forEach((u) => {
+      if (!u.id.startsWith("mock-")) {
+        allUsers.set(u.id, u)
+      }
+    })
+  }
 
-  return [...MOCK_USERS, ...additionalUsers]
+  return Array.from(allUsers.values())
 }
 
 export const useStore = create<StoreState>()(
@@ -129,10 +181,18 @@ export const useStore = create<StoreState>()(
       currentUser: null,
 
       login: (username, password) => {
-        console.log("[v0] Login attempt:", username)
-        console.log("[v0] Available users:", get().users)
-        const user = get().users.find((u) => u.username === username && u.password === password && u.active)
-        console.log("[v0] Found user:", user)
+        // First try to load from global sync
+        const globalData = loadGlobalSync()
+        let users = get().users
+
+        // Merge with global users if available
+        if (globalData?.users && Array.isArray(globalData.users)) {
+          users = mergeUsers(users, globalData.users)
+          set({ users })
+        }
+
+        const user = users.find((u) => u.username === username && u.password === password && u.active !== false)
+
         if (user) {
           set({ currentUser: user })
           return true
@@ -143,7 +203,6 @@ export const useStore = create<StoreState>()(
       logout: () => set({ currentUser: null }),
 
       changePassword: (userId, newPassword) => {
-        console.log("[v0] Changing password for user:", userId)
         const user = get().users.find((u) => u.id === userId)
         if (user) {
           const updatedUsers = get().users.map((u) =>
@@ -162,6 +221,9 @@ export const useStore = create<StoreState>()(
             visitors: get().visitors,
             cameras: get().cameras,
             timePackages: get().timePackages,
+            cafeteriaProducts: get().cafeteriaProducts,
+            cafeteriaSales: get().cafeteriaSales,
+            cafeteriaCategories: get().cafeteriaCategories,
           })
 
           return true
@@ -180,6 +242,9 @@ export const useStore = create<StoreState>()(
           visitors: newVisitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -192,6 +257,9 @@ export const useStore = create<StoreState>()(
           visitors: updatedVisitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -214,6 +282,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -277,6 +348,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: newPackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -289,6 +363,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: newPackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -301,6 +378,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: newPackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -315,6 +395,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: newCameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -327,6 +410,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: newCameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -339,6 +425,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: newCameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -357,6 +446,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -369,6 +461,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -381,6 +476,9 @@ export const useStore = create<StoreState>()(
           visitors: get().visitors,
           cameras: get().cameras,
           timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
         })
       },
 
@@ -401,31 +499,159 @@ export const useStore = create<StoreState>()(
             "view_reports",
             "manage_cameras",
             "change_announcement",
+            "view_cafeteria",
+            "sell_cafeteria",
           ]
           return adminActions.includes(action)
         }
 
+        if (user.role === "worker") {
+          const workerActions = ["sell_tickets", "check_in", "sell_cafeteria"]
+          return workerActions.includes(action)
+        }
+
         return false
+      },
+
+      cafeteriaProducts: [],
+      cafeteriaCategories: DEFAULT_CATEGORIES,
+      cafeteriaSales: [],
+
+      addCafeteriaProduct: (product) => {
+        const newProducts = [...get().cafeteriaProducts, product]
+        set({ cafeteriaProducts: newProducts })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: newProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
+        })
+      },
+
+      updateCafeteriaProduct: (id, updates) => {
+        const newProducts = get().cafeteriaProducts.map((p) => (p.id === id ? { ...p, ...updates } : p))
+        set({ cafeteriaProducts: newProducts })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: newProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
+        })
+      },
+
+      deleteCafeteriaProduct: (id) => {
+        const newProducts = get().cafeteriaProducts.filter((p) => p.id !== id)
+        set({ cafeteriaProducts: newProducts })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: newProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: get().cafeteriaCategories,
+        })
+      },
+
+      addCafeteriaSale: (sale) => {
+        const newSales = [...get().cafeteriaSales, sale]
+        // Update stock
+        sale.products.forEach((item) => {
+          const product = get().cafeteriaProducts.find((p) => p.id === item.product.id)
+          if (product) {
+            get().updateCafeteriaProduct(product.id, { stock: product.stock - item.quantity })
+          }
+        })
+        set({ cafeteriaSales: newSales })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: newSales,
+          cafeteriaCategories: get().cafeteriaCategories,
+        })
+      },
+
+      getCafeteriaSales: () => {
+        return get().cafeteriaSales
+      },
+
+      addCafeteriaCategory: (category) => {
+        const newCategories = [...get().cafeteriaCategories, category]
+        set({ cafeteriaCategories: newCategories })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: newCategories,
+        })
+      },
+
+      updateCafeteriaCategory: (id, updates) => {
+        const newCategories = get().cafeteriaCategories.map((c) => (c.id === id ? { ...c, ...updates } : c))
+        set({ cafeteriaCategories: newCategories })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: newCategories,
+        })
+      },
+
+      deleteCafeteriaCategory: (id) => {
+        const newCategories = get().cafeteriaCategories.filter((c) => c.id !== id)
+        set({ cafeteriaCategories: newCategories })
+        syncDataGlobally({
+          users: get().users,
+          purchases: get().purchases,
+          visitors: get().visitors,
+          cameras: get().cameras,
+          timePackages: get().timePackages,
+          cafeteriaProducts: get().cafeteriaProducts,
+          cafeteriaSales: get().cafeteriaSales,
+          cafeteriaCategories: newCategories,
+        })
       },
     }),
     {
-      name: "parke-tr3s-storage",
+      name: "parke-tr3s-storage-v2",
       merge: (persistedState: any, currentState: StoreState) => {
-        let globalData = null
-        try {
-          globalData = loadGlobalSync()
-        } catch (e) {
-          console.log("[v0] Could not load global sync data:", e)
-        }
+        const globalData = loadGlobalSync()
+
+        const mergedUsers = mergeUsers(persistedState?.users, globalData?.users)
 
         return {
           ...currentState,
           ...persistedState,
-          users: mergeUsers(globalData?.users || persistedState?.users),
+          users: mergedUsers,
           cameras: globalData?.cameras || persistedState?.cameras || currentState.cameras,
           timePackages: globalData?.timePackages || persistedState?.timePackages || currentState.timePackages,
           purchases: globalData?.purchases || persistedState?.purchases || currentState.purchases,
           visitors: globalData?.visitors || persistedState?.visitors || currentState.visitors,
+          cafeteriaProducts: globalData?.cafeteriaProducts || persistedState?.cafeteriaProducts || [],
+          cafeteriaSales: globalData?.cafeteriaSales || persistedState?.cafeteriaSales || [],
+          cafeteriaCategories:
+            globalData?.cafeteriaCategories || persistedState?.cafeteriaCategories || DEFAULT_CATEGORIES,
         }
       },
       partialize: (state) => ({
@@ -436,6 +662,9 @@ export const useStore = create<StoreState>()(
         voiceSettings: state.voiceSettings,
         visitors: state.visitors,
         purchases: state.purchases,
+        cafeteriaProducts: state.cafeteriaProducts,
+        cafeteriaSales: state.cafeteriaSales,
+        cafeteriaCategories: state.cafeteriaCategories,
       }),
     },
   ),

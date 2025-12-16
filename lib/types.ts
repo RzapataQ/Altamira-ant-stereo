@@ -1,5 +1,5 @@
 export type VisitorStatus = "registered" | "active" | "paused" | "finished"
-export type UserRole = "admin" | "worker" | "customer"
+export type UserRole = "admin" | "worker" | "customer" | "super_admin"
 export type TimePackage = "30min" | "1hour" | "2hours" | "3hours" | "allday"
 
 export interface Child {
@@ -13,7 +13,7 @@ export interface Guardian {
   name: string
   phone: string
   email?: string
-  relationship: string // "Padre", "Madre", "Abuelo/a", "Tío/a", etc.
+  relationship: string
 }
 
 export interface TimePackageOption {
@@ -37,8 +37,8 @@ export interface Visitor {
   sessionStarted?: Date
   status: VisitorStatus
   qrData: string
-  paymentMethod: string // Added payment method to track how the visitor paid
-  soldBy: string // Username of the worker/admin who sold the ticket
+  paymentMethod: string
+  soldBy: string
   whatsappSent5min: boolean
   speakerActivated5min: boolean
   recharges: number
@@ -48,7 +48,7 @@ export interface Visitor {
 export interface User {
   id: string
   username: string
-  password: string // Added password field to User type
+  password: string
   role: UserRole
   createdAt: Date
   lastLogin?: Date
@@ -71,4 +71,46 @@ export interface WhatsAppNotification {
   message: string
   sentAt: Date
   delivered: boolean
+}
+
+export interface CafeteriaProduct {
+  id: string
+  name: string
+  description: string
+  price: number
+  category: string
+  image?: string
+  stock: number
+  active: boolean
+  createdAt: Date
+}
+
+export interface CafeteriaCategory {
+  id: string
+  name: string
+  icon: string
+  color: string
+}
+
+export interface CafeteriaSale {
+  id: string
+  products: { product: CafeteriaProduct; quantity: number; subtotal: number }[]
+  total: number
+  paymentMethod: string
+  soldBy: string
+  customerName?: string
+  createdAt: Date
+  invoiceNumber: string
+}
+
+export interface Camera {
+  id: string
+  name: string
+  location: string
+  connectionType: "manual" | "wifi" | "qr"
+  url?: string
+  ssid?: string
+  qrData?: string
+  active: boolean
+  createdAt: Date
 }
