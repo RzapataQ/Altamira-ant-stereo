@@ -52,8 +52,8 @@ export const MOCK_USERS: User[] = [
   },
   {
     id: "2",
-    username: "Ruben",
-    password: "sara1551@",
+    username: "superadmin",
+    password: "superadmin",
     role: "super_admin",
     createdAt: new Date("2024-01-01"),
     lastLogin: new Date(),

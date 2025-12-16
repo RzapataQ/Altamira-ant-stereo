@@ -110,7 +110,7 @@ export async function generatePDFReport(data: {
     <body>
       <div class="header">
         <div>
-          <div class="logo">PARK3 TRES</div>
+          <div class="logo">PARKE TR3S</div>
         </div>
         <div style="text-align: right;">
           <div class="title">REPORTE DE VENTAS COMPLETO</div>
@@ -182,7 +182,7 @@ export async function generatePDFReport(data: {
       </table>
 
       <div class="footer">
-        <div>Generado por: Sistema Park3 tres</div>
+        <div>Generado por: Sistema Parke tr3s</div>
         <div>Reporte de Ventas Completo</div>
       </div>
     </body>
@@ -194,7 +194,7 @@ export async function generatePDFReport(data: {
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
   link.href = url
-  link.download = `park3-tres-reporte-${reportDate.replace(/\//g, "-")}.html`
+  link.download = `parke-tr3s-reporte-${reportDate.replace(/\//g, "-")}.html`
   document.body.appendChild(link)
   link.click()
   document.body.removeChild(link)
@@ -258,7 +258,7 @@ export function generateExcelReport(data: {
   const url = URL.createObjectURL(blob)
 
   link.setAttribute("href", url)
-  link.setAttribute("download", `park3-tres-reporte-${new Date().toISOString().split("T")[0]}.csv`)
+  link.setAttribute("download", `parke-tr3s-reporte-${new Date().toISOString().split("T")[0]}.csv`)
   link.style.visibility = "hidden"
   document.body.appendChild(link)
   link.click()

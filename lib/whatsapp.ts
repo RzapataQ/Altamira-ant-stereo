@@ -8,7 +8,7 @@ export interface WhatsAppMessage {
 export function generateTimeWarningMessage(visitor: Visitor, minutesLeft: number): WhatsAppMessage {
   const message = `Hola ${visitor.guardian.name}! 
 
-El tiempo de ${visitor.child.name} en Park3 tres está por terminar. 
+El tiempo de ${visitor.child.name} en Parke tr3s está por terminar. 
 
 ⏰ Quedan ${minutesLeft} minutos restantes.
 
@@ -25,7 +25,7 @@ Si deseas extender el tiempo, acércate a recepción.
 export function generateTimeEndedMessage(visitor: Visitor): WhatsAppMessage {
   const message = `Hola ${visitor.guardian.name}! 
 
-El tiempo de ${visitor.child.name} en Park3 tres ha terminado. 
+El tiempo de ${visitor.child.name} en Parke tr3s ha terminado. 
 
 Por favor, acércate a recoger a tu pequeño/a.
 

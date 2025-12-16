@@ -59,7 +59,7 @@ export function generateExcelReport(data: {
   const link = document.createElement("a")
   const url = URL.createObjectURL(blob)
   link.setAttribute("href", url)
-  link.setAttribute("download", `park3-tres-reporte-${new Date().toISOString().split("T")[0]}.csv`)
+  link.setAttribute("download", `parke-tr3s-reporte-${new Date().toISOString().split("T")[0]}.csv`)
   link.style.visibility = "hidden"
   document.body.appendChild(link)
   link.click()
@@ -78,7 +78,7 @@ export function generatePDFReport(data: {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reporte Park3 tres</title>
+  <title>Reporte Parke tr3s</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
@@ -181,7 +181,7 @@ export function generatePDFReport(data: {
 <body>
   <div class="header">
     <div>
-      <div class="logo">Park3 tres</div>
+      <div class="logo">Parke tr3s</div>
       <div class="report-subtitle">Sistema de Gestión de Visitantes</div>
     </div>
     <div style="text-align: right;">
@@ -243,7 +243,7 @@ export function generatePDFReport(data: {
   </table>
 
   <div class="footer">
-    <div>Generado por: Sistema Park3 tres</div>
+    <div>Generado por: Sistema Parke tr3s</div>
     <div>Reporte Completo de Visitantes</div>
   </div>
 

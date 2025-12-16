@@ -75,8 +75,7 @@
 }
 
 @theme inline {
-  /* Updated brand name from "Parke tr3s" to "Parke tres" */
-  /* Parke tres Brand Colors */
+  /* Parke tr3s Brand Colors */
   --color-primary: #9c4eb3; /* Purple - PANTONE 2582 C */
   --color-primary-foreground: #ffffff;
   --color-secondary: #3dc9a1; /* Teal - PANTONE 3385 C */

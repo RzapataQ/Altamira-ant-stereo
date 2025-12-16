@@ -77,7 +77,7 @@ export default function SuccessPage() {
   const handleDownloadQR = () => {
     const link = document.createElement("a")
     link.href = qrCodeUrl
-    link.download = `parke-tres-${visitor.child.name.replace(/\s+/g, "-")}.png`
+    link.download = `parke-tr3s-${visitor.child.name.replace(/\s+/g, "-")}.png`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -92,7 +92,7 @@ export default function SuccessPage() {
       <div className="print-only">
         <div className="printable-card">
           <div className="card-header">
-            <h1>PARK3 TRES</h1>
+            <h1>PARKE TR3S</h1>
             <p className="card-subtitle">Pase de Entrada</p>
           </div>
 
@@ -233,7 +233,7 @@ export default function SuccessPage() {
             <div className="flex justify-between items-center">
               <div>
                 <p className="text-2xl font-bold text-accent">{visitor.totalMinutes} minutos</p>
-                <p className="text-sm text-muted-foreground">de diversión en Park3 tres</p>
+                <p className="text-sm text-muted-foreground">de diversión en Parke tr3s</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Paquete</p>
